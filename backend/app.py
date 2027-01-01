@@ -215,9 +215,13 @@ def create_event():
     if any(payload.get(key) in (None, "") for key in required):
         return jsonify({"error": "name, event_date, venue, and capacity are required"}), 400
     try:
+        # The existing Supabase events table uses `title` as its required
+        # column. The form calls this field `name`, so translate it at the API
+        # boundary instead of inserting a nullable `name` beside `title`.
         event = {key: payload.get(key) for key in (
-            "name", "description", "category", "event_date", "time", "venue",
+            "description", "category", "event_date", "time", "venue",
             "capacity") if key in payload}
+        event["title"] = required_value(payload, "name")
         event["owner_id"] = str(g.user.id)
         event["organizer_id"] = str(g.user.id)
         event["organizer"] = g.profile.get("display_name") or g.user.email or "Campus organizer"
@@ -237,8 +241,10 @@ def update_event(event_id):
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Request body must be a JSON object"}), 400
-    allowed = {"name", "description", "category", "event_date", "time", "venue", "capacity", "status"}
+    allowed = {"description", "category", "event_date", "time", "venue", "capacity", "status"}
     updates = {key: value for key, value in payload.items() if key in allowed}
+    if "name" in payload:
+        updates["title"] = required_value(payload, "name")
     try:
         if "capacity" in updates:
             updates["capacity"] = int(updates["capacity"])
