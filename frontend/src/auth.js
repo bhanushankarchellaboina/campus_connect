@@ -31,8 +31,9 @@ export async function signIn(email, password) {
   return storeAuth(await authRequest('token?grant_type=password', { email, password }));
 }
 
-export async function signUp({ email, password, display_name, student_id, department }) {
-  return storeAuth(await authRequest('signup', { email, password, data: { display_name, student_id, department } }));
+export async function signUp({ email, password, display_name, student_id, department, account_type }) {
+  const accountType = account_type === 'organizer' ? 'organizer' : 'student';
+  return storeAuth(await authRequest('signup', { email, password, data: { display_name, student_id, department, account_type: accountType } }));
 }
 
 export async function currentSession() {
