@@ -4,7 +4,7 @@
     runtime: python
     buildCommand: pip install -r backend/requirements.txt
     startCommand: gunicorn --chdir backend app:app
-    healthCheckPath: /
+    healthCheckPath: /health
     envVars:
       - key: SUPABASE_URL
         sync: false
