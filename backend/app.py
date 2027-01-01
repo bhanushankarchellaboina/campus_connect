@@ -223,7 +223,6 @@ def create_event():
             "capacity") if key in payload}
         event["title"] = required_value(payload, "name")
         event["owner_id"] = str(g.user.id)
-        event["organizer_id"] = str(g.user.id)
         event["organizer"] = g.profile.get("display_name") or g.user.email or "Campus organizer"
         event["status"] = event.get("status") or "open"
         event["capacity"] = int(event["capacity"])
